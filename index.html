@@ -33,7 +33,7 @@ input:focus{border-color:var(--ac);box-shadow:0 0 0 3px var(--ac2)}
 .btn.sec{background:var(--ac2);color:var(--ac)}
 .btn:disabled{opacity:.5}
 .wrap{overflow-x:auto}
-table{width:100%;border-collapse:collapse;min-width:700px}
+table{width:100%;border-collapse:collapse;min-width:780px}
 th,td{text-align:left;padding:11px 12px;border-bottom:1px solid var(--bd);white-space:nowrap}
 th{color:var(--mu);font-size:12px;text-transform:uppercase;letter-spacing:.04em}
 td.n,th.n{text-align:right}
@@ -61,6 +61,11 @@ label{display:block;font-weight:600;font-size:13px;margin:14px 0 6px}
 .mh{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:12px}.mh b{font-size:17px;line-height:1.3}
 .dl{display:grid;grid-template-columns:auto 1fr;gap:8px 14px;margin:0 0 4px}.dl dt{color:var(--mu)}.dl dd{margin:0;text-align:right;font-weight:600}
 .mb{display:flex;gap:8px;margin:10px 0 12px}.mb .btn{flex:1;padding:10px 8px}
+.chips{display:flex;gap:8px;overflow-x:auto;margin-bottom:12px;padding-bottom:2px}
+.chip{flex:none;border:1px solid var(--bd);background:var(--card);color:var(--mu);border-radius:999px;padding:5px 12px;font:inherit;font-size:13px;font-weight:600;cursor:pointer;white-space:nowrap}
+.chip.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+select{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:9px 12px;outline:none}
+#tb tr.gh,#tb tr.gh:hover{background:var(--ac2);cursor:default}#tb tr.gh td{color:var(--ac);font-weight:700}
 .hide{display:none}
 </style>
 </head>
@@ -91,9 +96,14 @@ label{display:block;font-weight:600;font-size:13px;margin:14px 0 6px}
     <button class="btn sec" type="button" id="exb">Export</button>
     <button class="btn sec" type="button" id="dab" style="color:var(--dg)">Hapus Semua</button>
   </div>
+  <div class="tools" style="align-items:center">
+    <label for="srt" style="margin:0">Urutkan</label>
+    <select id="srt"><option value="toko">Per toko</option><option value="nama">Nama A-Z</option><option value="input">Urutan input</option></select>
+  </div>
+  <div id="tkf" class="chips"></div>
   <div class="card wrap" style="padding:0">
     <table>
-      <thead><tr><th>No</th><th>Nama</th><th class="n">Qty</th><th class="n">Harga/Qty</th><th class="n">Total</th><th></th></tr></thead>
+      <thead><tr><th>No</th><th>Nama</th><th>Toko</th><th class="n">Qty</th><th class="n">Harga/Qty</th><th class="n">Total</th><th></th></tr></thead>
       <tbody id="tb"></tbody>
       <tfoot id="tf"></tfoot>
     </table>
@@ -128,6 +138,10 @@ label{display:block;font-weight:600;font-size:13px;margin:14px 0 6px}
       <div><label for="qty">Qty</label><input id="qty" type="number" min="0.1" step="any" required placeholder="0"></div>
       <div><label for="harga">Harga/Qty (Rp)</label><input id="harga" type="number" min="0" step="500" required placeholder="0"></div>
     </div>
+    <label for="toko">Toko / Tempat beli <span style="color:var(--mu);font-weight:400">(opsional)</span></label>
+    <input id="toko" list="tklist" placeholder="mis. Toko kelontong">
+    <datalist id="tklist"></datalist>
+    <div id="tkchips" class="chips" style="margin:8px 0 0"></div>
     <div class="tot"><span>Total</span><b id="tot">Rp0</b></div>
     <div class="btns">
       <button class="btn" id="sv" type="submit">Simpan</button>
@@ -143,7 +157,7 @@ label{display:block;font-weight:600;font-size:13px;margin:14px 0 6px}
   <div class="card">
     <h2>Alur Stok</h2>
     <ol>
-      <li>Catat barang yang perlu dibeli di <b>Dashboard</b> (lewat Input atau Import).</li>
+      <li>Catat barang yang perlu dibeli di <b>Dashboard</b> (lewat Input atau Import). Isi kolom <b>Toko</b> agar barang dikelompokkan per tempat beli; pilih nama toko di atas tabel untuk menampilkan daftar belanja satu toko saja.</li>
       <li>Setelah barang dibeli, klik <b>Sudah dibeli</b> pada barisnya di Dashboard. Barang pindah ke halaman <b>Stok</b> dan hilang dari daftar permintaan. Klik barisnya untuk melihat detail.</li>
       <li>Di halaman Stok, klik <b>Pakai</b> setiap barang dipakai agar stok berkurang. Status menjadi <b>Habis</b> saat stok 0.</li>
       <li>Klik <b>Beli lagi</b> untuk memasukkan barang itu kembali ke daftar permintaan di Dashboard.</li>
@@ -165,16 +179,17 @@ label{display:block;font-weight:600;font-size:13px;margin:14px 0 6px}
   <div class="card">
     <h2>Format kolom</h2>
     <div class="wrap"><table style="min-width:0">
-      <thead><tr><th>No</th><th>Nama</th><th class="n">Qty</th><th class="n">Harga/Qty</th></tr></thead>
+      <thead><tr><th>No</th><th>Nama</th><th class="n">Qty</th><th class="n">Harga/Qty</th><th>Toko</th></tr></thead>
       <tbody>
-        <tr><td>1</td><td>Lem G</td><td class="n">1</td><td class="n">8000</td></tr>
-        <tr><td>2</td><td>Cotton Bud</td><td class="n">2</td><td class="n">Rp7,000</td></tr>
-        <tr><td>3</td><td>Gula</td><td class="n">0.5</td><td class="n">10000</td></tr>
+        <tr><td>1</td><td>Lem G</td><td class="n">1</td><td class="n">8000</td><td>Toko bangunan</td></tr>
+        <tr><td>2</td><td>Cotton Bud</td><td class="n">2</td><td class="n">Rp7,000</td><td>Toko kelontong</td></tr>
+        <tr><td>3</td><td>Gula</td><td class="n">0.5</td><td class="n">10000</td><td>Toko kelontong</td></tr>
       </tbody>
     </table></div>
     <ul style="padding-left:20px;margin:12px 0 0">
       <li>Judul kolom wajib ada di baris pertama: <code>Nama</code>, <code>Qty</code> (atau <code>Jumlah</code>), dan <code>Harga/Qty</code> (judul diawali kata "Harga").</li>
       <li>Kolom lain seperti <code>No</code> dan <code>Total</code> boleh ada, tetapi diabaikan. Total dihitung otomatis.</li>
+      <li>Kolom <code>Toko</code> (tempat beli, misalnya Toko kelontong) bersifat opsional. Dipakai untuk mengelompokkan dan menyaring barang di Dashboard.</li>
       <li>Qty boleh desimal, misalnya <code>0.5</code> atau <code>0,5</code>.</li>
       <li>Harga boleh angka biasa atau berformat rupiah, misalnya <code>8000</code>, <code>Rp8,000</code>, atau <code>Rp8.000</code>.</li>
       <li>Baris tanpa nama, atau dengan Qty kosong atau 0, dilewati.</li>
@@ -286,7 +301,7 @@ async function loadRemote() {
   var r = await sb.from("items").select("*").order("ts", { ascending: true });
   if (r.error) throw r.error;
   items = r.data.map(function (x) {
-    return { id: x.id, nama: x.nama, qty: Number(x.qty), harga: Number(x.harga), ts: Number(x.ts) };
+    return { id: x.id, nama: x.nama, qty: Number(x.qty), harga: Number(x.harga), toko: x.toko || "", ts: Number(x.ts) };
   });
   ready = true; render();
   await loadStok();
@@ -300,7 +315,7 @@ async function initData() {
   catch (e) { console.error(e); sb = null; ready = true; render(); toast("Gagal terhubung: " + ((e && e.message) || e), 7000); }
 }
 async function putItem(it) {
-  var r = await sb.from("items").upsert({ id: it.id, nama: it.nama, qty: it.qty, harga: it.harga, ts: it.ts });
+  var r = await sb.from("items").upsert({ id: it.id, nama: it.nama, qty: it.qty, harga: it.harga, toko: it.toko || "", ts: it.ts });
   if (r.error) throw r.error;
   await loadRemote();
 }
@@ -310,28 +325,111 @@ async function delItem(id) {
   await loadRemote();
 }
 
-/* ---------- render dashboard ---------- */
+/* ---------- toko, urutan, render dashboard ---------- */
+var tokoF = "", sortBy = "toko";
+try { sortBy = localStorage.getItem("bhp-sort") || "toko"; } catch (e) {}
+if (["toko", "nama", "input"].indexOf(sortBy) < 0) sortBy = "toko";
+$("srt").value = sortBy;
+function tkKey(t) { return String(t || "").trim().toLowerCase(); }
+function tkName(t) { return String(t || "").trim(); }
+function byNama(a, b) { return a.nama.localeCompare(b.nama, "id", { sensitivity: "base" }); }
+function sortedItems(list) {
+  var a = list.slice();
+  if (sortBy === "nama") a.sort(byNama);
+  else if (sortBy === "toko") a.sort(function (x, y) {
+    var kx = tkKey(x.toko), ky = tkKey(y.toko);
+    if (!kx !== !ky) return kx ? -1 : 1;
+    return kx.localeCompare(ky, "id") || byNama(x, y);
+  });
+  return a;
+}
+function allTokos() {
+  var seen = {}, out = [];
+  items.concat(stok).forEach(function (x) {
+    var k = tkKey(x.toko);
+    if (k && !seen[k]) { seen[k] = 1; out.push(tkName(x.toko)); }
+  });
+  return out.sort(function (a, b) { return a.localeCompare(b, "id"); });
+}
+function renderTkForm() {
+  var t = allTokos();
+  $("tklist").innerHTML = t.map(function (x) { return "<option value=\"" + esc(x).replace(/"/g, "&quot;") + "\">"; }).join("");
+  $("tkchips").innerHTML = t.map(function (x) {
+    return "<button type='button' class='chip' data-t='" + encodeURIComponent(x) + "'>" + esc(x) + "</button>";
+  }).join("");
+}
+function renderChips() {
+  var map = {}, order = [];
+  items.forEach(function (x) {
+    var k = tkKey(x.toko) || "__none";
+    if (!map[k]) { map[k] = { n: 0, label: k === "__none" ? "Tanpa toko" : tkName(x.toko) }; order.push(k); }
+    map[k].n++;
+  });
+  order.sort(function (a, b) {
+    if (a === "__none") return 1; if (b === "__none") return -1;
+    return map[a].label.localeCompare(map[b].label, "id");
+  });
+  if (tokoF && !map[tokoF]) tokoF = "";
+  if (order.length <= 1) { $("tkf").innerHTML = ""; return; }
+  var h = "<button class='chip" + (!tokoF ? " on" : "") + "' data-t=''>Semua (" + items.length + ")</button>";
+  order.forEach(function (k) {
+    h += "<button class='chip" + (tokoF === k ? " on" : "") + "' data-t='" + encodeURIComponent(k) + "'>" + esc(map[k].label) + " (" + map[k].n + ")</button>";
+  });
+  $("tkf").innerHTML = h;
+}
 function render() {
-  var list = items.filter(function (x) { return x.nama.toLowerCase().indexOf(query) > -1; });
+  var list = items.filter(function (x) {
+    if (x.nama.toLowerCase().indexOf(query) < 0 && tkKey(x.toko).indexOf(query) < 0) return false;
+    if (tokoF === "__none") return !tkKey(x.toko);
+    if (tokoF) return tkKey(x.toko) === tokoF;
+    return true;
+  });
+  list = sortedItems(list);
   var tq = 0, tt = 0;
   items.forEach(function (x) { tq += x.qty; tt += x.qty * x.harga; });
   $("s1").textContent = items.length;
   $("s2").textContent = tq;
   $("s3").textContent = rp(tt);
   if (curId && !$("md").classList.contains("hide")) fillModal();
-  $("tb").innerHTML = list.map(function (x, i) {
-    var no = items.indexOf(x) + 1;
-    return "<tr data-id='" + x.id + "'><td>" + no + "</td><td>" + esc(x.nama) + "</td><td class='n'>" + fmtQty(x.qty) +
-      "</td><td class='n'>" + rp(x.harga) + "</td><td class='n'>" + rp(x.qty * x.harga) +
+  renderChips(); renderTkForm();
+  var hasToko = items.some(function (x) { return tkKey(x.toko); });
+  var html = "", no = 0, last = null;
+  list.forEach(function (x) {
+    if (sortBy === "toko" && hasToko) {
+      var k = tkKey(x.toko);
+      if (k !== last) {
+        last = k;
+        var grp = list.filter(function (g) { return tkKey(g.toko) === k; });
+        html += "<tr class='gh'><td colspan='7'>" + esc(k ? tkName(x.toko) : "Tanpa toko") + " &middot; " + grp.length + " barang &middot; " +
+          rp(grp.reduce(function (a, g) { return a + g.qty * g.harga; }, 0)) + "</td></tr>";
+      }
+    }
+    no++;
+    html += "<tr data-id='" + x.id + "'><td>" + no + "</td><td>" + esc(x.nama) + "</td><td>" + (esc(tkName(x.toko)) || "-") +
+      "</td><td class='n'>" + fmtQty(x.qty) + "</td><td class='n'>" + rp(x.harga) + "</td><td class='n'>" + rp(x.qty * x.harga) +
       "</td><td><div class='act'><button class='ic ok' data-b='1'>Sudah dibeli</button><button class='ic' data-e='1'>Edit</button>" +
       "<button class='ic d' data-d='1'>Hapus</button></div></td></tr>";
-  }).join("");
+  });
+  $("tb").innerHTML = html;
   var em = $("em");
   em.classList.toggle("hide", list.length > 0);
   em.textContent = !ready ? "Memuat..." : (items.length ? "Tidak ditemukan." : "Belum ada data. Tambahkan lewat halaman Input.");
-  $("tf").innerHTML = list.length ? "<tr><td colspan='4' class='n'>Total</td><td class='n'>" +
+  $("tf").innerHTML = list.length ? "<tr><td colspan='5' class='n'>Total</td><td class='n'>" +
     rp(list.reduce(function (a, x) { return a + x.qty * x.harga; }, 0)) + "</td><td></td></tr>" : "";
 }
+$("srt").addEventListener("change", function () {
+  sortBy = this.value;
+  try { localStorage.setItem("bhp-sort", sortBy); } catch (e) {}
+  render();
+});
+$("tkf").addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return;
+  tokoF = decodeURIComponent(b.dataset.t); render();
+});
+$("tkchips").addEventListener("click", function (e) {
+  var b = e.target.closest("button"); if (!b) return;
+  $("toko").value = decodeURIComponent(b.dataset.t);
+});
 
 $("q").addEventListener("input", function () { query = this.value.trim().toLowerCase(); render(); });
 
@@ -351,13 +449,13 @@ $("f").addEventListener("submit", async function (e) {
   var it = {
     id: editId || uid(),
     nama: $("nama").value.trim(), qty: Math.max(0.1, parseFloat($("qty").value) || 1),
-    harga: Math.max(0, parseInt($("harga").value, 10) || 0), ts: old ? old.ts : Date.now()
+    harga: Math.max(0, parseInt($("harga").value, 10) || 0), toko: $("toko").value.trim(), ts: old ? old.ts : Date.now()
   };
   if (!it.nama) return;
   var edit = !!editId;
   var ok = await ask({
     title: edit ? "Simpan perubahan?" : "Simpan barang?",
-    msg: it.nama + ": " + fmtQty(it.qty) + " x " + rp(it.harga) + " = " + rp(it.qty * it.harga),
+    msg: it.nama + ": " + fmtQty(it.qty) + " x " + rp(it.harga) + " = " + rp(it.qty * it.harga) + (it.toko ? " (" + it.toko + ")" : ""),
     ok: edit ? "Update" : "Simpan"
   });
   if (!ok) return;
@@ -386,7 +484,7 @@ function toQty(v) {
   return parseFloat(String(v == null ? "" : v).replace(",", ".")) || 0;
 }
 function parseRows(rows) {
-  var hi = -1, c = { n: 0, q: 1, h: 2 };
+  var hi = -1, c = { n: 0, q: 1, h: 2, t: -1 };
   for (var i = 0; i < Math.min(rows.length, 10); i++) {
     var r = rows[i].map(function (x) { return String(x == null ? "" : x).toLowerCase().trim(); });
     var n = r.indexOf("nama");
@@ -394,6 +492,7 @@ function parseRows(rows) {
       hi = i; c.n = n;
       c.q = r.findIndex(function (x) { return x === "qty" || x === "jumlah"; });
       c.h = r.findIndex(function (x) { return x.indexOf("harga") === 0; });
+      c.t = r.findIndex(function (x) { return x === "toko" || x === "tempat beli" || x === "tempat"; });
       break;
     }
   }
@@ -402,7 +501,7 @@ function parseRows(rows) {
   rows.slice(hi + 1).forEach(function (r) {
     var nama = String(r[c.n] == null ? "" : r[c.n]).trim();
     var q = toQty(r[c.q]);
-    if (nama && q > 0) out.push({ nama: nama, qty: q, harga: toMoney(r[c.h]) });
+    if (nama && q > 0) out.push({ nama: nama, qty: q, harga: toMoney(r[c.h]), toko: c.t > -1 ? String(r[c.t] == null ? "" : r[c.t]).trim() : "" });
   });
   return out;
 }
@@ -423,7 +522,7 @@ $("imp").addEventListener("change", async function () {
   if (!ok) return;
   await run("Mengimpor " + list.length + " barang...", async function () {
     var base = Date.now();
-    var rows2 = list.map(function (x, i) { return { id: uid(), nama: x.nama, qty: x.qty, harga: x.harga, ts: base + i }; });
+    var rows2 = list.map(function (x, i) { return { id: uid(), nama: x.nama, qty: x.qty, harga: x.harga, toko: x.toko || "", ts: base + i }; });
     var rr = await sb.from("items").insert(rows2);
     if (rr.error) throw rr.error;
     await loadRemote();
@@ -442,7 +541,7 @@ function fmtNum(n) { return Number(n).toLocaleString("id-ID"); }
 
 function buildText() {
   var L = ["Permintaan alat dan barang habis pakai " + $("bln").value.trim() + " :"];
-  items.forEach(function (x) {
+  sortedItems(items).forEach(function (x) {
     L.push("* " + x.nama + " (" + fmtQty(x.qty) + " pcs) - " + fmtNum(x.harga) + "/pcs");
   });
   return L.join("\n");
@@ -482,7 +581,7 @@ async function doExport() {
       c.alignment = { horizontal: "center", vertical: "middle" };
       c.border = bd;
     });
-    items.forEach(function (x) {
+    sortedItems(items).forEach(function (x) {
       var r = ws.addRow([x.nama.toUpperCase() + "*" + fmtQty(x.qty), Math.round(x.qty * x.harga)]);
       r.eachCell(function (c) { c.font = { name: "Calibri", size: 11 }; c.border = bd; });
       r.getCell(2).numFmt = '_("Rp"* #,##0_);_("Rp"* \\(#,##0\\);_("Rp"* "-"_);_(@_)';
@@ -522,9 +621,9 @@ $("dab").addEventListener("click", async function () {
 async function dlTemplate(kind) {
   try {
     await loadScript("https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js", function () { return window.XLSX; });
-    var aoa = [["No", "Nama", "Qty", "Harga/Qty"], [1, "Lem G", 1, 8000], [2, "Cotton Bud", 2, 7000], [3, "Gula", 0.5, 10000]];
+    var aoa = [["No", "Nama", "Qty", "Harga/Qty", "Toko"], [1, "Lem G", 1, 8000, "Toko bangunan"], [2, "Cotton Bud", 2, 7000, "Toko kelontong"], [3, "Gula", 0.5, 10000, "Toko kelontong"]];
     var ws = XLSX.utils.aoa_to_sheet(aoa);
-    ws["!cols"] = [{ wch: 6 }, { wch: 40 }, { wch: 8 }, { wch: 14 }];
+    ws["!cols"] = [{ wch: 6 }, { wch: 40 }, { wch: 8 }, { wch: 14 }, { wch: 20 }];
     var wb = XLSX.utils.book_new();
     XLSX.utils.book_append_sheet(wb, ws, "Data");
     if (kind === "csv") XLSX.writeFile(wb, "format-import.csv", { bookType: "csv" });
@@ -541,7 +640,7 @@ async function loadStok() {
     var r = await sb.from("stok").select("*").order("ts", { ascending: true });
     if (r.error) throw r.error;
     stok = r.data.map(function (x) {
-      return { id: x.id, nama: x.nama, qty: Number(x.qty), harga: Number(x.harga), bulan: x.bulan || "", ts: Number(x.ts) };
+      return { id: x.id, nama: x.nama, qty: Number(x.qty), harga: Number(x.harga), bulan: x.bulan || "", toko: x.toko || "", ts: Number(x.ts) };
     });
     stokErr = "";
   } catch (e) { console.error(e); stok = []; stokErr = (e && e.message) || String(e); }
@@ -565,6 +664,7 @@ function renderStok() {
   }).join("");
   var em = $("ems");
   em.classList.toggle("hide", list.length > 0);
+  renderTkForm();
   em.textContent = stokErr ? "Tabel stok belum siap: " + stokErr + ". Jalankan SQL tabel stok di Supabase." :
     (!ready ? "Memuat..." : (stok.length ? "Tidak ditemukan." : "Stok masih kosong. Klik \"Sudah dibeli\" pada barang di Dashboard."));
 }
@@ -577,8 +677,8 @@ async function markBought(id) {
   var bln = BULAN[new Date().getMonth()];
   var ex = stok.find(function (s) { return s.nama.trim().toLowerCase() === it.nama.trim().toLowerCase(); });
   var rec = ex
-    ? { id: ex.id, nama: ex.nama, qty: Math.round((ex.qty + it.qty) * 1000) / 1000, harga: it.harga, bulan: bln, ts: ex.ts }
-    : { id: uid(), nama: it.nama, qty: it.qty, harga: it.harga, bulan: bln, ts: Date.now() };
+    ? { id: ex.id, nama: ex.nama, qty: Math.round((ex.qty + it.qty) * 1000) / 1000, harga: it.harga, bulan: bln, toko: it.toko || ex.toko || "", ts: ex.ts }
+    : { id: uid(), nama: it.nama, qty: it.qty, harga: it.harga, bulan: bln, toko: it.toko || "", ts: Date.now() };
   var r = await sb.from("stok").upsert(rec);
   if (r.error) throw r.error;
   var d = await sb.from("items").delete().eq("id", id);
@@ -589,7 +689,7 @@ async function markBought(id) {
 
 /* ----- aksi daftar permintaan (Dashboard) ----- */
 function startEdit(it) {
-  editId = it.id; $("nama").value = it.nama; $("qty").value = it.qty; $("harga").value = it.harga;
+  editId = it.id; $("nama").value = it.nama; $("qty").value = it.qty; $("harga").value = it.harga; $("toko").value = it.toko || "";
   $("ft").textContent = "Edit Barang"; $("sv").textContent = "Update"; calc();
   closeModal(); location.hash = "input";
 }
@@ -617,7 +717,8 @@ function fillModal() {
   $("mn").textContent = x.nama;
   $("dl").innerHTML = "<dt>Qty</dt><dd>" + fmtQty(x.qty) + "</dd>" +
     "<dt>Harga/Qty</dt><dd>" + rp(x.harga) + "</dd>" +
-    "<dt>Total</dt><dd>" + rp(x.qty * x.harga) + "</dd>";
+    "<dt>Total</dt><dd>" + rp(x.qty * x.harga) + "</dd>" +
+    "<dt>Toko</dt><dd>" + (esc(tkName(x.toko)) || "-") + "</dd>";
 }
 function openModal(id) { curId = id; fillModal(); $("md").classList.remove("hide"); }
 function closeModal() { curId = null; $("md").classList.add("hide"); }
@@ -657,7 +758,7 @@ async function actReorder(it) {
   if (!n) return;
   closeStok();
   await run("Menambahkan ke daftar...", async function () {
-    var r = await sb.from("items").insert({ id: uid(), nama: it.nama, qty: n.value, harga: it.harga, ts: Date.now() });
+    var r = await sb.from("items").insert({ id: uid(), nama: it.nama, qty: n.value, harga: it.harga, toko: it.toko || "", ts: Date.now() });
     if (r.error) throw r.error;
     await loadRemote(); toast("Ditambahkan ke daftar permintaan");
   });
@@ -685,7 +786,8 @@ function fillStok() {
   $("sdl").innerHTML = "<dt>Stok</dt><dd>" + fmtQty(x.qty) + "</dd>" +
     "<dt>Status</dt><dd><span class='bd " + (habis ? "bad" : "okb") + "'>" + (habis ? "Habis" : "Tersedia") + "</span></dd>" +
     "<dt>Harga terakhir</dt><dd>" + rp(x.harga) + "</dd>" +
-    "<dt>Bulan beli</dt><dd>" + (esc(x.bulan) || "-") + "</dd>";
+    "<dt>Bulan beli</dt><dd>" + (esc(x.bulan) || "-") + "</dd>" +
+    "<dt>Toko</dt><dd>" + (esc(tkName(x.toko)) || "-") + "</dd>";
 }
 function openStok(id) { curSid = id; fillStok(); $("ms").classList.remove("hide"); }
 function closeStok() { curSid = null; $("ms").classList.add("hide"); }
